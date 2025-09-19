@@ -1,0 +1,52 @@
+from fastapi import FastAPI, Query
+import pandas as pd
+from typing import List, Optional
+import uvicorn
+
+# Load dataset
+df = pd.read_csv("cleaned_career_education_dataset.csv")
+
+# Create FastAPI app
+app = FastAPI(title="Career & Education Advisor API")
+
+@app.get("/")
+def root():
+    return {"message": "Career & Education Advisor API is running"}
+
+@app.get("/careers")
+def get_all_careers():
+    """Return list of unique careers"""
+    careers = df["CareerOption"].dropna().unique().tolist()
+    return {"total": len(careers), "careers": careersoption}
+
+@app.get("/recommend")
+def recommend_careers(
+    education: Optional[str] = Query(None, description="Education stream or qualification"),
+    skills: Optional[str] = Query(None, description="Comma-separated list of skills"),
+    interests: Optional[str] = Query(None, description="Comma-separated list of interests")
+):
+    """Recommend careers based on education, skills, or interests"""
+    results = df.copy()
+
+    # Filter by education
+    if education:
+        results = results[results["Education"].str.contains(education, case=False, na=False)]
+
+    # Filter by skills
+    if skills:
+        for skill in skills.split(","):
+            results = results[results["Skills"].fillna("").str.contains(skill.strip(), case=False)]
+
+    # Filter by interests
+    if interests:
+        for interest in interests.split(","):
+            results = results[results["Interests"].fillna("").str.contains(interest.strip(), case=False)]
+
+    # Select top 10 matches
+    results = results[["Education", "Skills", "Interests", "CareerOption", "Recommendation_Score"]].head(10)
+
+    return results.to_dict(orient="records")
+
+if __name__ == "__main__":
+    # Run the server locally
+    uvicorn.run(app, host="127.0.0.1", port=8000)
