@@ -5,7 +5,7 @@ import os
 import subprocess
 
 # Paths
-DATA_PATH = r"C:\Users\ponna\OneDrive\projects\fullstack\backend11\recommender-service\cleaned_career_education_dataset.csv"
+DATA_PATH = os.path.join(os.path.dirname(__file__), "cleaned_career_education_dataset.csv")
 PREPARE_SCRIPT = r"C:\Users\ponna\OneDrive\projects\fullstack\backend11\recommender-service\prepare_dataset.py"
 
 # --- Ensure dataset exists ---
@@ -49,3 +49,4 @@ def get_all_careers():
 
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=8000, debug=True)
+
